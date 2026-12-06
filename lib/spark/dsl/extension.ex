@@ -146,42 +146,18 @@ defmodule Spark.Dsl.Extension do
 
   @parallel_compile Application.compile_env(:spark, :parallel_compile, false)
 
-  # `set_state/3` leaves `{__MODULE__, ref}` under `:spark_dsl_state_set` in the process
-  # dictionary and stores the same `ref` in `@spark_dsl_state_ref` on the module. Until that
-  # compilation finishes, calling its generated functions can only fail, which is slow in a
-  # compiler process, so the lookups below read its attributes instead. A module that another
-  # process is compiling (including a retry after a failed compile) never matches the ref: that
-  # caller still waits for it instead of reading a half-built DSL.
-  #
-  # Every lookup by module pays for this, also at runtime: hence the BIF and the inlining.
-  @compile {:inline, state_set_by_caller?: 1}
-  defp state_set_by_caller?(resource) do
-    case :erlang.get(:spark_dsl_state_set) do
-      {^resource, ref} -> still_compiling?(resource, ref)
-      _ -> false
-    end
-  end
-
-  # A loaded module is called, as before. The marker is forgotten once this compilation is no
-  # longer active, so that later lookups in this process skip this check.
-  defp still_compiling?(resource, ref) do
-    if not :erlang.module_loaded(resource) and Module.open?(resource) and
-         current_compilation?(resource, ref) do
-      true
-    else
-      Process.delete(:spark_dsl_state_set)
-      false
-    end
-  end
-
-  defp current_compilation?(resource, ref) do
-    Module.get_attribute(resource, :spark_dsl_state_ref) == ref
-  rescue
-    ArgumentError -> false
+  # Until a module is compiled, calling its generated functions can only fail, which costs an
+  # error-handler round trip to the parallel compiler (and, from another process, waiting for
+  # the module to finish). Once `@persisted` is set, the DSL state is final, so read it from
+  # the attributes instead. Before that, section state lives in the compiling process's
+  # dictionary, so we fall through to the existing path.
+  defp dsl_state_finalized?(module) do
+    not :erlang.module_loaded(module) and Module.open?(module) and
+      Module.get_attribute(module, :persisted) != nil
   end
 
   defp persisted!(resource, key, default) do
-    if state_set_by_caller?(resource) do
+    if dsl_state_finalized?(resource) do
       Map.get(Module.get_attribute(resource, :persisted) || %{}, key)
     else
       resource.persisted(key, default)
@@ -206,7 +182,7 @@ defmodule Spark.Dsl.Extension do
   end
 
   defp fetch_persisted!(resource, key) do
-    if state_set_by_caller?(resource) do
+    if dsl_state_finalized?(resource) do
       Map.fetch(Module.get_attribute(resource, :persisted) || %{}, key)
     else
       resource.fetch_persisted(key)
@@ -764,9 +740,6 @@ defmodule Spark.Dsl.Extension do
         end
 
       @spark_dsl_config spark_dsl_config
-      spark_dsl_state_ref = make_ref()
-      @spark_dsl_state_ref spark_dsl_state_ref
-      Process.put(:spark_dsl_state_set, {__MODULE__, spark_dsl_state_ref})
     end
   end
 
@@ -1912,8 +1885,6 @@ defmodule Spark.Dsl.Extension do
       opts_anno: []
     }
 
-  # Inlined so that the funs are called in place instead of being allocated on every lookup.
-  @compile {:inline, get_config_entry_with_fallback: 6, open_module_config_entry: 5}
   @spec get_config_entry_with_fallback(
           module(),
           list(atom()),
@@ -1931,7 +1902,7 @@ defmodule Spark.Dsl.Extension do
          process_extractor,
          transformer_fn
        ) do
-    if state_set_by_caller?(resource) do
+    if dsl_state_finalized?(resource) do
       open_module_config_entry(resource, path, process_key, process_extractor, transformer_fn)
     else
       direct_fn.()
