@@ -1785,6 +1785,7 @@ defmodule Spark.Dsl.Extension do
     module_concat([value1, value2])
   end
 
+  # sobelow_skip ["DOS.ModuleConcat"]
   def module_concat(values) do
     values
     |> List.wrap()

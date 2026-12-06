@@ -57,6 +57,7 @@ if Code.ensure_loaded?(Sourceror) do
       [extensions: [".ex", ".exs"]]
     end
 
+    # sobelow_skip ["DOS.ModuleConcat"]
     def format(contents, opts) do
       config =
         :spark

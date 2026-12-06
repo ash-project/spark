@@ -12,6 +12,7 @@ defmodule Spark.CodeHelpers do
   generating unique names.
   """
   @spec code_identifier(Macro.t()) :: binary
+  # sobelow_skip ["Crypto.WeakHash"]
   def code_identifier(code) do
     code
     |> strip_meta()

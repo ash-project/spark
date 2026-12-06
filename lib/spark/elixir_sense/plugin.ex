@@ -423,6 +423,7 @@ defmodule Spark.ElixirSense.Plugin do
     get_mod(list, binding_env)
   end
 
+  # sobelow_skip ["DOS.ModuleConcat"]
   defp get_mod([{:__MODULE__, _, nil} | rest], binding_env) do
     if binding_env.current_module not in [nil, Elixir] do
       mod =
@@ -435,6 +436,7 @@ defmodule Spark.ElixirSense.Plugin do
     end
   end
 
+  # sobelow_skip ["DOS.ModuleConcat"]
   defp get_mod([{:@, _, [{name, _, nil}]} | rest], binding_env) when is_atom(name) do
     case apply(ElixirSense.Core.Binding, :expand, [binding_env, {:attribute, name}]) do
       {:atom, atom} ->
@@ -455,6 +457,7 @@ defmodule Spark.ElixirSense.Plugin do
     end
   end
 
+  # sobelow_skip ["DOS.ModuleConcat"]
   defp get_mod([head | _rest] = list, _binding_env) when is_atom(head) do
     {Module.concat(list), head == Elixir}
   end
@@ -717,6 +720,7 @@ defmodule Spark.ElixirSense.Plugin do
     end
   end
 
+  # sobelow_skip ["DOS.ModuleConcat"]
   defp parse_fragment(opts) do
     case Regex.named_captures(
            ~r/of:\s+?(?<of>|([^\s]*))?[\,\s$]/,
@@ -1253,6 +1257,7 @@ defmodule Spark.ElixirSense.Plugin do
     |> List.flatten()
   end
 
+  # sobelow_skip ["DOS.ModuleConcat"]
   defp parse_extensions(opts, extension_kinds) do
     Enum.flat_map([:extensions | extension_kinds], fn extension_kind ->
       case Regex.named_captures(

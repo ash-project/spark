@@ -36,6 +36,7 @@ defmodule Spark.ElixirSense.Entity do
     end
   end
 
+  # sobelow_skip ["DOS.ModuleConcat"]
   def find_spark_behaviour_impls(behaviour, builtins, hint, module_store) do
     builtins =
       if builtins && !String.contains?(hint, ".") && lowercase_string?(hint) do

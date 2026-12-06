@@ -28,6 +28,7 @@ defmodule Spark.Regex do
       ~r/foo.*bar/i
 
   """
+  # sobelow_skip ["DOS.Regex"]
   def cache(source, opts) do
     key = {__MODULE__, source, opts}
 

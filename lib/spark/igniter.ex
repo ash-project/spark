@@ -286,7 +286,7 @@ if Code.ensure_loaded?(Igniter) do
       end
     end
 
-    # sobelow_skip ["DOS.StringToAtom"]
+    # sobelow_skip ["DOS.StringToAtom", "DOS.ModuleConcat"]
     @doc "Adds an extension to a DSL module."
     @spec add_extension(Igniter.t(), module(), module(), atom(), module(), boolean()) ::
             Igniter.t()

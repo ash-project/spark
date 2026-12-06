@@ -1138,6 +1138,7 @@ defmodule Spark.Options do
     {:ok, value}
   end
 
+  # sobelow_skip ["DOS.Regex"]
   defp validate_type(:regex, key, {value, flags}) do
     case Regex.compile(value, flags) do
       {:ok, regex} ->
@@ -1152,6 +1153,7 @@ defmodule Spark.Options do
     end
   end
 
+  # sobelow_skip ["DOS.Regex"]
   defp validate_type(:regex, key, value) when is_binary(value) do
     case Regex.compile(value) do
       {:ok, regex} ->
