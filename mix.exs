@@ -5,7 +5,7 @@
 defmodule Spark.MixProject do
   use Mix.Project
 
-  @version "2.7.10"
+  @version "2.7.11"
 
   @description "Generic tooling for building DSLs"
 

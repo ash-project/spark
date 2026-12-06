@@ -12,6 +12,19 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v2.7.11](https://github.com/ash-project/spark/compare/v2.7.10...v2.7.11) (2026-12-06)
+
+
+
+
+### Performance Improvements:
+
+* read DSL state from module attributes while the module is being compiled by Rico Trevisan
+
+### Improvements:
+
+* gate attribute reads on finalized DSL state by Zach Daniel
+
 ## [v2.7.10](https://github.com/ash-project/spark/compare/v2.7.9...v2.7.10) (2026-11-11)
 
 
