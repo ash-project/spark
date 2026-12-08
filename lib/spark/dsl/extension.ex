@@ -168,15 +168,21 @@ defmodule Spark.Dsl.Extension do
         Map.get(Module.get_attribute(resource, :persisted) || %{}, key)
       rescue
         ArgumentError ->
-          try do
-            resource.persisted(key)
-          rescue
-            _ ->
-              reraise ArgumentError,
-                      """
-                      `#{inspect(resource)}` is not a Spark DSL module.
-                      """,
-                      __STACKTRACE__
+          # The failure may be transient: another compiler process may still be
+          # compiling `resource`, so the fast path's attribute read can race
+          # the module's transition from open to loaded. `ensure_compiled`
+          # blocks until that process finishes; then retry the real API before
+          # concluding anything about the module.
+          _ = Code.ensure_compiled(resource)
+
+          if function_exported?(resource, :persisted, 2) do
+            resource.persisted(key, default)
+          else
+            reraise ArgumentError,
+                    """
+                    `#{inspect(resource)}` is not a Spark DSL module.
+                    """,
+                    __STACKTRACE__
           end
       end
   end
@@ -193,15 +199,18 @@ defmodule Spark.Dsl.Extension do
         Map.fetch(Module.get_attribute(resource, :persisted) || %{}, key)
       rescue
         ArgumentError ->
-          try do
+          # See the comment in persisted!/3: another compiler process may own
+          # the module; wait for it, then retry.
+          _ = Code.ensure_compiled(resource)
+
+          if function_exported?(resource, :fetch_persisted, 1) do
             resource.fetch_persisted(key)
-          rescue
-            _ ->
-              reraise ArgumentError,
-                      """
-                      `#{inspect(resource)}` is not a Spark DSL module.
-                      """,
-                      __STACKTRACE__
+          else
+            reraise ArgumentError,
+                    """
+                    `#{inspect(resource)}` is not a Spark DSL module.
+                    """,
+                    __STACKTRACE__
           end
       end
   end
