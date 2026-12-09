@@ -12,6 +12,15 @@ See [Conventional Commits](Https://conventionalcommits.org) for commit guideline
 
 <!-- changelog -->
 
+## [v2.7.12](https://github.com/ash-project/spark/compare/v2.7.11...v2.7.12) (2026-12-09)
+
+
+
+
+### Bug Fixes:
+
+* wait for the compiling module in the persisted fallback (#311) by Luke Galea
+
 ## [v2.7.11](https://github.com/ash-project/spark/compare/v2.7.10...v2.7.11) (2026-12-06)
 
 

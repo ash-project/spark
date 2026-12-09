@@ -21,7 +21,7 @@ but PRs are very welcome for more documentation and examples.
 
 ## Dependency
 
-`{:spark, "~> 2.7.11"}`
+`{:spark, "~> 2.7.12"}`
 
 ## Your First DSL
 
