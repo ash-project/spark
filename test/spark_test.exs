@@ -20,5 +20,9 @@ defmodule SparkTest do
       refute Spark.implements_behaviour?(TestModule, AnyOtherModule)
       assert Spark.implements_behaviour?(TestModule, TestModule)
     end
+
+    test "returns true for an Erlang module that implements the specified behaviour" do
+      assert Spark.implements_behaviour?(:supervisor, :gen_server)
+    end
   end
 end
