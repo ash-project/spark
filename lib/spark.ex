@@ -37,7 +37,7 @@ defmodule Spark do
 
   @doc "Returns true if the module implements the specified behavior"
   def implements_behaviour?(module, behaviour) do
-    if match?("Elixir." <> _, Atom.to_string(module)) or :erlang.module_loaded(module) do
+    if is_atom(module) and (:erlang.module_loaded(module) or match?("Elixir." <> _, Atom.to_string(module))) do
       :attributes
       |> module.module_info()
       |> Enum.any?(fn
